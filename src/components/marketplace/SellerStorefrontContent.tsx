@@ -53,6 +53,8 @@ export function SellerStorefrontContent({ slug }: Props) {
   const [activeTab, setActiveTab] = useState<"products" | "reviews" | "about">("products");
   const [reviews, setReviews] = useState<ApiSellerReviewItem[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [logoError, setLogoError] = useState(false);
+  const [bannerError, setBannerError] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const { addToCart } = useShop();
@@ -143,8 +145,21 @@ export function SellerStorefrontContent({ slug }: Props) {
       <main className="flex-1 pb-16">
         {/* Cover Banner */}
         <div className="relative h-44 sm:h-64 w-full bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 overflow-hidden">
-          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#FF5B37_1px,transparent_1px)] [background-size:16px_16px]" />
-          <div className="max-w-6xl mx-auto px-4 h-full flex items-end pb-4">
+          {store.banner_url && !store.banner_url.includes("placeholder") && !bannerError ? (
+            <>
+              <Image
+                src={resolveAssetUrl(store.banner_url)}
+                alt={`${store.store_name} banner`}
+                fill
+                className="object-cover"
+                onError={() => setBannerError(true)}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/20" />
+            </>
+          ) : (
+            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#FF5B37_1px,transparent_1px)] [background-size:16px_16px]" />
+          )}
+          <div className="relative z-10 max-w-6xl mx-auto px-4 h-full flex items-end pb-4">
             <nav className="flex items-center gap-1.5 text-xs text-neutral-300">
               <Link href="/" className="hover:text-white transition-colors">
                 Home
@@ -166,12 +181,13 @@ export function SellerStorefrontContent({ slug }: Props) {
               {/* Logo & Identity */}
               <div className="flex items-center gap-4 sm:gap-5">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-neutral-200 shadow-sm overflow-hidden shrink-0 flex items-center justify-center relative">
-                  {store.logo_url && !store.logo_url.includes("placeholder") ? (
+                  {store.logo_url && !store.logo_url.includes("placeholder") && !logoError ? (
                     <Image
                       src={resolveAssetUrl(store.logo_url)}
                       alt={store.store_name}
                       fill
                       className="object-cover"
+                      onError={() => setLogoError(true)}
                     />
                   ) : (
                     <Store className="h-10 w-10 text-neutral-400" />
